@@ -1637,6 +1637,43 @@ static const mname N_CASHCOWDX[] = {
     { "zipwire_zany_loop", "Zipwire Zany" }, { "boss_loop", "Payback Time" }, { "bonus_level", "Extra Bonus" },
     { "score_loop", "Initials Please" }, { "game_won", "Game Won" },
     { NULL, NULL } };
+/* Cursed Castilla: the titles of Gryzor87's soundtrack (Cursed Castilla (Maldita Castilla EX) Original Soundtrack,
+ * 2023, 56 pieces), spelled as it has them, in its order, which is the game's. The game's data names its pieces by
+ * the place alone (msc_forest_1, msc_hell_2), so each was matched to its title: the jingles and the last stages'
+ * pieces by their length, which is the soundtrack's to the second; the older stages' by the game's own numbering
+ * and by their repeats (the game's file is a long take of several repeats or a single one, the soundtrack has one
+ * repeat with the lead-in or the file twice, and a fade of some eight seconds), the rest by what the name says
+ * (Battle 2 the skirmish, Town 2 the cellars, Four Continues the devil's offer, Troubadour the feast). Five pieces
+ * keep the game's names, at the list's end: Torch, Pentacle, Hell 3 and Rumbling, of which three should be the
+ * soundtrack's The Bu, Witchcraft and Death warns but which their lengths do not tell apart, and Defeated, which
+ * is not on it */
+static const mname N_CURSEDCASTILLA[] = {
+    { "msc_prologue", "Prologue" }, { "msc_main_title", "Headboard" }, { "msc_codex", "Codex Daemonia" },
+    { "msc_trailer", "Trailer's music" }, { "msc_the_king", "The King commands" }, { "msc_map", "Map" },
+    { "msc_town_1", "Tolomera del Rey" }, { "msc_battle_2", "Una escaramuza" },
+    { "msc_town_2", "The wine cellars" }, { "msc_battle_1", "Fight to the death" },
+    { "msc_fanfare", "For Castilla" }, { "msc_road_1", "Asedio en el carro" },
+    { "msc_road_2", "Pasodoble molinero" }, { "msc_bonus", "A por puntos" }, { "msc_alcazar_1", "El Alcazar" },
+    { "msc_alcazar_2", "Fire" }, { "msc_swamp_1", "Pantano de Malaventura" }, { "msc_swamp_2", "The cave" },
+    { "msc_dame_of_the_cave", "The Great Dame" }, { "msc_catacombs_1", "Catacombs I" },
+    { "msc_catacombs_2", "Catacombs II" }, { "msc_catacombs_3", "Entrance hall" },
+    { "msc_decrepit_king", "The shadow of a King" }, { "msc_aqueduct_1", "Aqueduct I" },
+    { "msc_aqueduct_3", "Ascent" }, { "msc_aqueduct_2", "Aqueduct II" },
+    { "msc_forest_1", "The Enchanted Forest" }, { "msc_sepulture", "In Memoriam" },
+    { "msc_forest_2", "Where the Witch resides" }, { "msc_hell_1", "The Kingdom of Suffering" },
+    { "msc_hell_2", "The Kingdom of Suffering II" }, { "msc_luzfarel", "Luzfarel" },
+    { "msc_game_over_1", "Game Over A" }, { "msc_game_over_2", "Game Over B" },
+    { "msc_game_over_3", "Game Over C" }, { "msc_game_over_4", "Game Over D" },
+    { "msc_game_over_5", "Game Over E" }, { "msc_continue", "Continue" }, { "msc_new_high_score", "New Record" },
+    { "msc_four_continues", "Diabolus Continue" }, { "msc_lost_soul", "Wandering Spirit" },
+    { "msc_fanfare_final", "For Castilla and to the end" }, { "msc_mouras_love", "Endless Love" },
+    { "msc_ending_credits", "Final Credits" }, { "msc_the_king_welcome", "The King gifts" },
+    { "msc_troubadour", "Celebration" }, { "msc_lucha_a_morir_demo", "Fight to death (demo)" },
+    { "msc_continue_b", "Continue B" }, { "msc_por_castilla_b", "For Castilla B" },
+    { "msc_por_castilla_c", "For Castilla C" }, { "msc_tolomera_aprox_a", "Tolomera (Aprox. A)" },
+    { "msc_tolomera_aprox_b", "Tolomera (Aprox. B)" },
+    { "msc_tolomera_original_px_tone", "Tolomera Original (PX tone)" },
+    { NULL, NULL } };
 #ifdef PND_OVERLAY
 #include "overlay/music_names_defs.inc"
 #endif
@@ -1670,6 +1707,7 @@ static const struct { const char *id; const mname *names; int flags; } NAMES[] =
     { "homeworld", N_HOMEWORLD, MN_ORDER },
     { "donutdodo", N_DONUTDODO, MN_ORDER | MN_ONLY },
     { "cashcowdx", N_CASHCOWDX, MN_ORDER | MN_ONLY },
+    { "cursedcastilla", N_CURSEDCASTILLA, MN_ORDER },
 #ifdef PND_OVERLAY
 #include "overlay/music_names_rows.inc"
 #endif
