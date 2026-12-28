@@ -239,19 +239,19 @@ static const rule CVS2[] = {
 };
 /* Capcom vs. SNK Pro: the arcade's GD-ROM as MAME's cvsgd set has it (gdl-0004.chd) with its PIC's zip (cvsgd.zip), or
  * the decrypted image (SNKGD_SL.BIN), into roms/cvs; the Dreamcast version: the player's own Japanese disc (T-1247M)
- * into disc/, a .gdi or .cue of any name by its header (scan_game: dc_disc) with the tracks it names, a .chd or .iso
- * by the name "Capcom vs. SNK ... Pro" (or "CvS Pro"), as the first game's is not taken, and the English translation
- * patch's .xdelta (Justin Gibbins's: cvsproE.xdelta), which the port applies to the disc at its next start */
+ * into disc/, and the English translation patch's .xdelta (Justin Gibbins's: cvsproE.xdelta), which the port applies to
+ * the disc at its next start. The first Capcom vs. SNK, which the port plays too (its 1.2.0): the arcade's cartridge as
+ * MAME's capsnk set has it, and its Japanese, USA and European discs. Of the discs a .gdi or .cue of any name is told by
+ * its header, with the tracks it names, a .chd or .iso by its name (scan_game: install_cvs_disc) */
 static const rule CVSPRO[] = {
     R("", "*.gdi", "disc", 0, 0, PAK_ANY, NULL, NULL),
     R("", "*.cue", "disc", 0, 0, PAK_ANY, NULL, NULL),
     R("", "gdl-0004.chd", "roms/cvs", 0, 1, PAK_ANY, NULL, NULL),
     R("", "cvsgd.zip", "roms/cvs", 0, 1, PAK_ANY, NULL, NULL),
+    R("", "*.chd", "disc", 0, 0, PAK_ANY, NULL, NULL),
+    R("", "*.iso", "disc", 0, 0, PAK_ANY, NULL, NULL),
     R("", "snkgd_sl.bin", "roms/cvs", 0, 2, PAK_ANY, NULL, NULL),
-    R("", "*capcom*snk*pro*.chd", "disc", 0, 0, PAK_ANY, NULL, NULL),
-    R("", "*cvs*pro*.chd", "disc", 0, 0, PAK_ANY, NULL, NULL),
-    R("", "*capcom*snk*pro*.iso", "disc", 0, 0, PAK_ANY, NULL, NULL),
-    R("", "*cvs*pro*.iso", "disc", 0, 0, PAK_ANY, NULL, NULL),
+    R("", "capsnk.zip", "roms/cvs", 0, 1, PAK_ANY, NULL, NULL),
     R("", "*capcom*snk*pro*.xdelta", "disc", 0, 0, PAK_ANY, NULL, NULL),
     R("", "*cvs*pro*.xdelta", "disc", 0, 0, PAK_ANY, NULL, NULL),
 };
@@ -581,16 +581,57 @@ static int dc_disc(const char *sheet, const char *product, const char *version)
            !memcmp(ip + 0x4A, version, strlen(version));
 }
 
-/* a disc of the first Capcom vs. SNK or of Pro, which Capcom vs. SNK 2's rules leave alone ("Capcom vs. SNK" is in all
- * three names): by the name dumps have ("Capcom vs. SNK - Millennium Fight 2000 Pro (Japan)"), a sheet by its header
- * too */
-static int cvs1_disc(const char *path)
+/* a name of Capcom vs. SNK 2's: a 2 of its own after "SNK" or "CvS" ("Capcom vs. SNK 2 - Millionaire Fighting 2001",
+ * not "Capcom vs. SNK 2000") */
+static int names_cvs2(const char *name)
 {
+    const char *q = strcasestr(name, "snk");
+    if (!q)
+        q = strcasestr(name, "cvs");
+    if (!q)
+        return 0;
+    for (q += 3; *q && !isalnum((unsigned char)*q); q++)
+        ;
+    return *q == '2' && !isdigit((unsigned char)q[1]);
+}
+
+/* the first game's disc of a region by the name dumps have ("Capcom vs. SNK (USA)"; the Japanese one's is "Capcom vs.
+ * SNK - Millennium Fight 2000 (Japan)"): Capcom vs. SNK 2 had no Dreamcast disc but Japan's, so a name with USA or
+ * Europe is the first game's */
+static int cvs_named(const char *name)
+{
+    int snk = !fnmatch("*capcom*snk*", name, FNM_CASEFOLD);
+    if (names_cvs2(name) || (!snk && fnmatch("*cvs*", name, FNM_CASEFOLD)))
+        return -1;
+    if (!fnmatch(snk ? "*capcom*snk*pro*" : "*cvs*pro*", name, FNM_CASEFOLD))
+        return CVS_PRO;
+    if (!snk)
+        return -1;
+    return !fnmatch("*snk*usa*", name, FNM_CASEFOLD)      ? CVS_USA
+           : !fnmatch("*snk*europe*", name, FNM_CASEFOLD) ? CVS_EUROPE
+           : !fnmatch("*snk*millennium*fight*", name, FNM_CASEFOLD) ? CVS_JAPAN : -1;
+}
+
+/* a sheet by its disc's header, whatever its name; an image that is one file by its name */
+int install_cvs_disc(const char *path)
+{
+    static const char *const PRODUCTS[] = { "T1247M", "T1217M", "T1218N", "T7017D" };       /* CVS_PRO and on */
     const char *name = strrchr(path, '/'), *dot = strrchr(path, '.');
     name = name ? name + 1 : path;
-    if (!fnmatch("*capcom*snk*pro*", name, FNM_CASEFOLD) || !fnmatch("*capcom*snk*millennium*fight*", name, FNM_CASEFOLD))
-        return 1;
-    return dot && (!strcasecmp(dot, ".gdi") || !strcasecmp(dot, ".cue")) && dc_disc(path, "T1247M", "");
+    if (!dot || (strcasecmp(dot, ".gdi") && strcasecmp(dot, ".cue")))
+        return cvs_named(name);
+    for (int k = CVS_PRO; k <= CVS_EUROPE; k++)
+        if (dc_disc(path, PRODUCTS[k], ""))
+            return k;
+    return -1;
+}
+
+/* a disc of the first Capcom vs. SNK or of Pro, which Capcom vs. SNK 2's rules leave alone ("Capcom vs. SNK" is in all
+ * three names): by its name, a sheet by its header too */
+static int cvs1_disc(const char *path)
+{
+    const char *name = strrchr(path, '/');
+    return cvs_named(name ? name + 1 : path) >= 0 || install_cvs_disc(path) >= 0;
 }
 
 /* Doom: the registered game's or The Ultimate Doom's one file, wherever it lies, in lower case as
@@ -839,11 +880,11 @@ static const game_rules GAMES[] = {
       "with its .bins, .iso) with Capcom vs. SNK in its name, and for English "
       "Capcom.vs.SNK.2.-.Millionaire.Fighting.2001.English.v1.2.dcp"),
     G("cvspro", CVSPRO, -1, "Capcom vs. SNK Pro needs the arcade's GD-ROM (MAME's gdl-0004.chd with cvsgd.zip) or your own "
-      "Japanese Dreamcast disc (T-1247M). One of them is enough. The first Capcom vs. SNK, without Pro, doesn't work. "
-      "For the Dreamcast version in English, add the .xdelta file of Justin Gibbins's English translation patch: the "
-      "game applies the patch itself.",
-      "gdl-0004.chd with cvsgd.zip, or the disc's image (.gdi with its tracks or .cue with its .bins, or a .chd or "
-      ".iso with Capcom vs. SNK Pro in its name), and for English the patch's cvsproE.xdelta"),
+      "Japanese Dreamcast disc (T-1247M). It plays the first Capcom vs. SNK too: the arcade's (MAME's capsnk.zip) or your "
+      "own Japanese, USA or European disc. One of them is enough. For Pro's Dreamcast version in English, add the .xdelta "
+      "file of Justin Gibbins's English translation patch: the game applies the patch itself.",
+      "gdl-0004.chd with cvsgd.zip, capsnk.zip, or a disc's image (.gdi with its tracks or .cue with its .bins, or a .chd "
+      "or .iso named as dumps are: Capcom vs. SNK (USA)), and for English the patch's cvsproE.xdelta"),
     G("ikaruga", IKARUGA, -1, "Ikaruga needs the arcade's GD-ROM as MAME's ikaruga set has it: gdl-0010.chd and "
       "ikaruga.zip, both.", "gdl-0010.chd and ikaruga.zip"),
     G("underdefeat", UNDERDEFEAT, -1, "Under Defeat needs the arcade's GD-ROM as MAME's undefeat set has it: "
@@ -1457,6 +1498,13 @@ static int is_sheet(const char *name)
     return dot && (!strcasecmp(dot, ".gdi") || !strcasecmp(dot, ".cue"));
 }
 
+/* a disc's image: a sheet, a .chd or an .iso */
+static int is_image(const char *name)
+{
+    const char *dot = name ? strrchr(name, '.') : NULL;
+    return is_sheet(name) || (dot && (!strcasecmp(dot, ".chd") || !strcasecmp(dot, ".iso")));
+}
+
 static void add(inst_plan *p, const found *f, const char *dst)
 {
     const char *src = f->inst >= 0 ? f->inner : f->path;
@@ -1553,6 +1601,63 @@ static void sheet_tracks(inst_plan *p, const char *sheet, const char *from, cons
     }
 }
 
+/* two files that begin alike, of one size (a disc's track 3 begins with its header) */
+static int same_start(const char *a, const char *b)
+{
+    char x[4096], y[4096];
+    struct stat sa, sb;
+    FILE *f = fopen(a, "rb"), *h = fopen(b, "rb");
+    int r = f && h && fstat(fileno(f), &sa) == 0 && fstat(fileno(h), &sb) == 0 && sa.st_size == sb.st_size;
+    if (r) {
+        size_t n = fread(x, 1, sizeof x, f);
+        r = n == fread(y, 1, sizeof y, h) && !memcmp(x, y, n);
+    }
+    if (f)
+        fclose(f);
+    if (h)
+        fclose(h);
+    return r;
+}
+
+/* Several discs into one folder (Capcom vs. SNK Pro's port's): a file of the sheet's (itself, or a track beside it in
+ * FROM) would go where another disc's lies or is about to go, as every .gdi may call its tracks track01.bin and so on.
+ * Such a disc stays in the install folder whole: the sheet alone would name the other disc's tracks */
+static int tracks_taken(const inst_plan *p, const char *sheet, const char *from, const char *ddir)
+{
+    static char names[SHEET_MAX + 1][256];
+    int n = sheet_names(sheet, names, SHEET_MAX);
+    snprintf(names[n++], sizeof names[0], "%s", strrchr(sheet, '/') + 1);
+    for (int t = 0; t < n; t++) {
+        const char *src = NULL;
+        size_t dl = strlen(from);
+        for (int i = 0; i < nfl && !src; i++)
+            if (fl[i].inst < 0 && !strncasecmp(fl[i].path, from, dl) && fl[i].path[dl] == '/' &&
+                !strcasecmp(fl[i].path + dl + 1, names[t]))
+                src = fl[i].path;
+        if (!src)
+            continue;                   /* (moved already, by an install that was stopped) */
+        char dst[2300];
+        for (int i = 0; i < p->nfiles; i++) {
+            snprintf(dst, sizeof dst, "%s/%s", ddir, names[t]);
+            if (!strcasecmp(p->files[i].dst, dst) && !same_start(p->files[i].src, src))
+                return 1;
+        }
+        DIR *d = opendir(ddir);
+        struct dirent *e;
+        int other = 0;
+        while (d && !other && (e = readdir(d)))
+            if (!strcasecmp(e->d_name, names[t])) {
+                snprintf(dst, sizeof dst, "%s/%s", ddir, e->d_name);
+                other = !same_start(dst, src);
+            }
+        if (d)
+            closedir(d);
+        if (other)
+            return 1;
+    }
+    return 0;
+}
+
 static void scan_game(const char *root, const game_rules *g, const char *dir, inst_plan *p, const char *only,
                       int keep)
 {
@@ -1635,7 +1740,9 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
                     continue;
                 if ((r == &POWERSTONE2[0] || r == &POWERSTONE2[1]) && (fl[i].inst >= 0 || !dc_disc(fl[i].path, "T1211N", "V1.000")))
                     continue;
-                if ((r == &CVSPRO[0] || r == &CVSPRO[1]) && (fl[i].inst >= 0 || !dc_disc(fl[i].path, "T1247M", "")))
+                if (g->r == CVSPRO && is_image(name) && !strcmp(r->dest, "disc") &&
+                    (install_cvs_disc(fl[i].path) < 0 ||
+                     (is_sheet(name) && (fl[i].inst >= 0 || tracks_taken(p, fl[i].path, parent, ddir)))))
                     continue;
                 if (g->r == CVS2 && !strcmp(r->dest, "disc") && cvs1_disc(fl[i].path))
                     continue;

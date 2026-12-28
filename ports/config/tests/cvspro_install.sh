@@ -1,8 +1,8 @@
 #!/bin/bash
-# Capcom vs. SNK 2's and Capcom vs. SNK Pro's install rules, on made-up files: "Capcom vs. SNK" is in both names (and in
-# the first game's, which neither port plays), so each game takes its own files alone. The arcade's GD-ROM and its PIC's
-# zip by their MAME names; a Dreamcast disc's .gdi or .cue of Pro by its header (T-1247M) whatever its name, a .chd or
-# .iso by its name; the translation patches each for its own game.
+# Capcom vs. SNK 2's and Capcom vs. SNK Pro's install rules, on made-up files: "Capcom vs. SNK" is in both names, and in
+# the first game's, which Pro's port plays too, so each takes its own files alone. The arcade's files by their MAME
+# names; a Dreamcast disc's .gdi or .cue of Pro or the first game by its header whatever its name, a .chd or .iso by its
+# name; the translation patches each for its own game; two discs whose tracks have the same names never mixed.
 set -eu
 cd "$(dirname "$0")/.."
 T=$(mktemp -d "${TMPDIR:-/tmp}/cvsproinst.XXXXXX")
@@ -30,31 +30,36 @@ gdi() {
 # the arcade: each game's GD-ROM and zip, the names in any case
 fresh
 touch "$T/install/GDL-0004.CHD" "$T/install/cvsgd.zip" "$T/install/gdl-0007a.chd" "$T/install/gdl-0008.chd" \
-      "$T/install/cvs2gd.zip"
+      "$T/install/cvs2gd.zip" "$T/install/CAPSNK.zip"
 plan cvspro install
-files 2
+files 3
+test -f "$T/cvspro/roms/cvs/capsnk.zip"
 test -f "$T/cvspro/roms/cvs/gdl-0004.chd" && test -f "$T/cvspro/roms/cvs/cvsgd.zip"
 test -f "$T/install/gdl-0007a.chd" && test -f "$T/install/cvs2gd.zip"
 plan cvs2 install
 files 3
 test -f "$T/cvs2/roms/cvs2/gdl-0007a.chd" && test -f "$T/cvs2/roms/cvs2/gdl-0008.chd" && test -f "$T/cvs2/roms/cvs2/cvs2gd.zip"
 
-# the three games' images as .chd, and the two patches: each to its own game, the first game's stays
+# the three games' images as .chd, and the two patches: each to its own game, the first game's three to Pro's port
 fresh
 P="Capcom vs. SNK - Millennium Fight 2000 Pro (Japan)"
-F="Capcom vs. SNK - Millennium Fight 2000 (USA)"
+F="Capcom vs. SNK - Millennium Fight 2000 (Japan)"
+U="Capcom vs. SNK (USA)"
+E="Capcom vs. SNK (Europe)"
 S="Capcom vs. SNK 2 - Millionaire Fighting 2001 (Japan)"
 touch "$T/install/$P.chd" "$T/install/$F.chd" "$T/install/$S.chd" "$T/install/cvsproE.xdelta" \
+      "$T/install/$U.chd" "$T/install/$E.chd" "$T/install/Another game.chd" "$T/install/Capcom vs. SNK 2 (USA).chd" \
       "$T/install/Capcom.vs.SNK.2.-.Millionaire.Fighting.2001.English.v1.2.dcp"
 plan cvs2
-files 2
+files 3
 plan cvspro install
-files 2
+files 5
 test -f "$T/cvspro/disc/$P.chd" && test -f "$T/cvspro/disc/cvsproE.xdelta"
+test -f "$T/cvspro/disc/$F.chd" && test -f "$T/cvspro/disc/$U.chd" && test -f "$T/cvspro/disc/$E.chd"
 plan cvs2 install
-files 2
+files 3
 test -f "$T/cvs2/disc/$S.chd" && test -f "$T/cvs2/disc/Capcom.vs.SNK.2.-.Millionaire.Fighting.2001.English.v1.2.dcp"
-test -f "$T/install/$F.chd"
+test -f "$T/install/Another game.chd"
 
 # Pro's dump as a .cue with its tracks, named as the Redump set has them
 fresh
@@ -72,18 +77,16 @@ files 4
 test -f "$T/cvspro/disc/$P.cue" && test -f "$T/cvspro/disc/$P (Track 1).bin" &&
     test -f "$T/cvspro/disc/$P (Track 2).bin" && test -f "$T/cvspro/disc/$P (Track 3).bin"
 
-# a .gdi of Pro with a name that says nothing, or names the other game's: by its header. The first game's (T-1217M) and
-# another game's stay
+# a .gdi of Pro with a name that says nothing, or names the other game's: by its header; another game's stays
 fresh
 gdi "$T/install/a" disc.gdi T1247M
-gdi "$T/install/first" "$F.gdi" T1217M
 gdi "$T/install/other" "$P.gdi" T1211N
 plan cvs2
 files 0
 plan cvspro install
 files 4
 test -f "$T/cvspro/disc/disc.gdi" && test -f "$T/cvspro/disc/track03.bin"
-test -f "$T/install/first/track03.bin" && test -f "$T/install/other/$P.gdi"
+test -f "$T/install/other/$P.gdi"
 fresh
 gdi "$T/install/a" "Capcom vs SNK.gdi" T1247M
 plan cvs2
@@ -101,3 +104,36 @@ test -f "$T/cvs2/disc/$S.gdi" && test -f "$T/cvs2/disc/track03.bin"
 plan cvspro install
 files 4
 test -f "$T/cvspro/disc/$P.gdi" && test -f "$T/cvspro/disc/track03.bin"
+
+# the first game's discs by their headers, one at a time (T-7017D's has its number's end after it); not Capcom vs. SNK 2's
+for h in T1217M T1218N "T7017D  50"; do
+    fresh
+    gdi "$T/install/a" "$F.gdi" "$h"
+    plan cvs2
+    files 0
+    plan cvspro install
+    files 4
+    test -f "$T/cvspro/disc/track03.bin"
+done
+
+# two discs whose tracks have the same names: one goes in, the other stays whole, in one install and after it, with the
+# same sheet's name too
+fresh
+gdi "$T/install/one" pro.gdi T1247M
+gdi "$T/install/two" usa.gdi T1218N
+plan cvspro install
+files 4
+a=$(ls "$T/cvspro/disc")
+[ -f "$T/install/one/pro.gdi" ] && left=one || left=two
+test "$(ls "$T/install/$left" | wc -l)" = 4
+plan cvspro install
+files 0
+test "$a" = "$(ls "$T/cvspro/disc")"
+fresh
+gdi "$T/install/one" disc.gdi T1247M
+plan cvspro install
+gdi "$T/install/two" disc.gdi T1218N
+plan cvspro install
+files 0
+test "$(ls "$T/install/two" | wc -l)" = 4
+grep -q T1247M "$T/cvspro/disc/track03.bin"

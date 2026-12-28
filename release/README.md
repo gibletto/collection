@@ -215,8 +215,13 @@ Capcom vs. SNK Pro is gibletto's port too, installed and started the same way.
 It needs the arcade's GD-ROM as MAME's cvsgd set has it, gdl-0004.chd and
 cvsgd.zip, or an image of your own Japanese Dreamcast disc (T-1247M): a .gdi or
 .cue with its track files, whatever its name, or a .chd or .iso with "Capcom
-vs. SNK" and "Pro" in its name. The first Capcom vs. SNK, without Pro, doesn't
-work, and the install leaves it where it is. For the Dreamcast version in
+vs. SNK" and "Pro" in its name. It plays the first Capcom vs. SNK too: the
+arcade's, MAME's capsnk.zip, and your own Japanese, USA or European disc
+(T-1217M, T-1218N, T-7017D), a .chd or .iso of it named as dumps are ("Capcom
+vs. SNK (USA)"). Any one of the six is enough, and Version on its page picks
+the one to start. Two .gdi images whose tracks have the same names don't fit
+into its folder together, and the install then leaves the second where it is:
+use a .chd for it. For Pro's Dreamcast version in
 English, put the .xdelta file of Justin Gibbins's English translation patch
 into the install folder or onto the USB drive too: the game applies it to your
 disc's files at its next start, which takes a few seconds once. The rest of its
