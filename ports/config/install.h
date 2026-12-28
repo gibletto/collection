@@ -92,6 +92,9 @@ void install_language(const char *code);
  * first game's three; -1 another game's, or not to be told */
 enum { CVS_PRO, CVS_JAPAN, CVS_USA, CVS_EUROPE };
 int install_cvs_disc(const char *path);
+/* whether the image at PATH is the disc its game's picture and music come from (gd_choose): in Capcom vs. SNK Pro's
+ * folder, which holds the first game's discs too, Pro's alone (or an .iso that is not told: taken for Pro's) */
+int install_disc_own(const char *path);
 /* whether install.c has rules for the game */
 int install_known(const char *game_id);
 /* whether its rules take add-ons too: files for the game's addons/ that the game does not need

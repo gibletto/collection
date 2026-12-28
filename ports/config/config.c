@@ -14555,6 +14555,7 @@ int main(int argc, char **argv)
         *strrchr(exe, '/') = 0;
         install_tools(exe);
     }
+    gd_choose(install_disc_own);
     games_scan();
     if (!err_mode)
         main_sync();                    /* the rows gibletto's files hold (0.24.0) */

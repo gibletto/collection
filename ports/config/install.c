@@ -596,8 +596,7 @@ static int names_cvs2(const char *name)
 }
 
 /* the first game's disc of a region by the name dumps have ("Capcom vs. SNK (USA)"; the Japanese one's is "Capcom vs.
- * SNK - Millennium Fight 2000 (Japan)"): Capcom vs. SNK 2 had no Dreamcast disc but Japan's, so a name with USA or
- * Europe is the first game's */
+ * SNK - Millennium Fight 2000 (Japan)", and "Capcom vs. SNK (Japan)" is taken for it as well) */
 static int cvs_named(const char *name)
 {
     int snk = !fnmatch("*capcom*snk*", name, FNM_CASEFOLD);
@@ -609,7 +608,8 @@ static int cvs_named(const char *name)
         return -1;
     return !fnmatch("*snk*usa*", name, FNM_CASEFOLD)      ? CVS_USA
            : !fnmatch("*snk*europe*", name, FNM_CASEFOLD) ? CVS_EUROPE
-           : !fnmatch("*snk*millennium*fight*", name, FNM_CASEFOLD) ? CVS_JAPAN : -1;
+           : !fnmatch("*snk*millennium*fight*", name, FNM_CASEFOLD) || !fnmatch("*snk*japan*", name, FNM_CASEFOLD)
+               ? CVS_JAPAN : -1;
 }
 
 /* a sheet by its disc's header, whatever its name; an image that is one file by its name */
@@ -626,11 +626,25 @@ int install_cvs_disc(const char *path)
     return -1;
 }
 
+int install_disc_own(const char *path)
+{
+    static const char DISC[] = "/cvspro/disc/";
+    const char *name = strrchr(path, '/');
+    size_t n = sizeof DISC - 1, l = name ? (size_t)(name + 1 - path) : 0;
+    if (l < n || strncasecmp(name + 1 - n, DISC, n))
+        return 1;
+    const char *dot = strrchr(name, '.');
+    int k = install_cvs_disc(path);
+    return k == CVS_PRO || (k < 0 && dot && !strcasecmp(dot, ".iso"));
+}
+
 /* a disc of the first Capcom vs. SNK or of Pro, which Capcom vs. SNK 2's rules leave alone ("Capcom vs. SNK" is in all
- * three names): by its name, a sheet by its header too */
+ * three names): by its name, a sheet by its header too (Capcom vs. SNK 2's own, T-1249M, is its whatever its name) */
 static int cvs1_disc(const char *path)
 {
-    const char *name = strrchr(path, '/');
+    const char *name = strrchr(path, '/'), *dot = strrchr(path, '.');
+    if (dot && (!strcasecmp(dot, ".gdi") || !strcasecmp(dot, ".cue")) && dc_disc(path, "T1249M", ""))
+        return 0;
     return cvs_named(name ? name + 1 : path) >= 0 || install_cvs_disc(path) >= 0;
 }
 

@@ -137,3 +137,80 @@ plan cvspro install
 files 0
 test "$(ls "$T/install/two" | wc -l)" = 4
 grep -q T1247M "$T/cvspro/disc/track03.bin"
+
+# "Capcom vs. SNK (Japan)" is the first game's too; Capcom vs. SNK 2's own disc so named is told by its header
+fresh
+touch "$T/install/Capcom vs. SNK (Japan).chd"
+plan cvs2
+files 0
+plan cvspro
+files 1
+fresh
+gdi "$T/install/2" "Capcom vs. SNK (Japan).gdi" T1249M
+plan cvspro
+files 0
+plan cvs2
+files 4
+
+# the picture and the music are read from Pro's disc, whatever lies beside it (gdrom.c, gd_choose): each image here has
+# one file, named after its product. No image but the first game's: none is opened; another game's folder as before
+cat > "$T/own.c" <<'C'
+#include "../install.c"
+#include "../gdrom.h"
+static void name(const char *n, const gd_file *f, void *c) { (void)f; (void)c; printf("%s\n", n); }
+int main(int argc, char **argv)
+{
+    gd_choose(install_disc_own);
+    gd *g = argc > 1 ? gd_open(argv[1]) : NULL;
+    if (!g)
+        printf("none\n");
+    else
+        gd_each(g, "", "*", name, NULL);
+    gd_close(g);
+    return 0;
+}
+C
+sed -i "s#\.\./#$PWD/#" "$T/own.c"
+${CC:-cc} -O1 -w -I. -o "$T/own" "$T/own.c" gdrom.c tr1psx.c -lpthread
+image() {                               # DIR NAME PRODUCT KIND (gdi, cue, iso)
+    mkdir -p "$1"
+    python3 -c '
+import struct, sys
+d, name, product, kind = sys.argv[1:]
+def rec(n, lba, size, isdir=0):
+    n = n.encode() if n else b"\0"
+    r = bytearray(33) + n + (b"" if len(n) % 2 else b"\0")
+    r[0] = len(r); struct.pack_into("<I", r, 2, lba); struct.pack_into("<I", r, 10, size); r[25] = 2 * isdir; r[32] = len(n)
+    return bytes(r)
+base = 45000
+secs = [b""] * 20
+secs[0] = b"SEGA SEGAKATANA SEGA ENTERPRISES".ljust(0x40) + product.encode().ljust(10) + b"V1.001"
+secs[16] = (b"\1CD001\1").ljust(156, b"\0") + rec("", base + 18, 2048, 1)
+secs[18] = rec("", base + 18, 2048, 1) + rec(product + ".BIN;1", base + 19, 4)
+secs[19] = b"data"
+raw = kind != "iso"
+out = b"".join((bytes(16) if raw else b"") + s.ljust(2048, b"\0") + (bytes(288) if raw else b"") for s in secs)
+f = name + (".iso" if kind == "iso" else " t3.bin")
+open(d + "/" + f, "wb").write(out)
+if kind == "gdi":
+    open(d + "/" + name + ".gdi", "w").write("3\n1 0 4 2352 \"x\" 0\n2 450 0 2352 \"y\" 0\n3 45000 4 2352 \"" + f + "\" 0\n")
+if kind == "cue":
+    t = lambda n, m: "FILE \"" + f + "\" BINARY\n  TRACK 0" + str(n) + " " + m + "\n    INDEX 01 00:00:00\n"
+    open(d + "/" + name + ".cue", "w").write(t(1, "MODE1/2352") + t(2, "AUDIO") + "REM HIGH-DENSITY AREA\n" + t(3, "MODE1/2352"))
+' "$@"
+}
+opens() { local r; r=$("$T/own" "$1"); [ "$r" = "$2" ] || { echo "$1: opened $r, not $2"; exit 1; }; }
+for k in gdi cue iso; do
+    fresh
+    D=$T/cvspro/disc
+    # (a name before and after Pro's, made before and after it: the folder's order is any)
+    image "$D" "Capcom vs. SNK (Europe)" T7017D gdi
+    image "$D" "Capcom vs. SNK (USA)" T1218N gdi
+    opens "$D" none
+    image "$D" "$P" T1247M $k
+    image "$D" "$F" T1217M gdi
+    opens "$D" T1247M.BIN
+done
+fresh
+image "$T/cvs2/disc" "$S" T1249M gdi
+opens "$T/cvs2/disc" T1249M.BIN
