@@ -35,8 +35,8 @@ downloaded at build time, and the build stops when GitHub names another SHA-256.
 - **Install.** Pinedra Collection downloads the package `source.txt` names from GitHub into `/tmp`, checks
   its SHA-256 and runs its setup (`Scripts/cvspro_setup.sh`), after asking the player whether it may add
   the section to `MiSTer.ini`. As with gibletto's other two, the setup writes outside Pinedra's folders:
-  the MiSTer main program (`/media/fat/MiSTer_CVSPRO`), the game in `/media/fat/games/cvspro`, two menu
-  entries under `_Other`, `cvspro_setup.sh` and `cvspro_update.sh` in `Scripts`, and the section
+  the MiSTer main program (`/media/fat/MiSTer_CVSPRO`), the game in `/media/fat/games/cvspro`, a menu
+  entry under `_Other`, `cvspro_setup.sh` and `cvspro_update.sh` in `Scripts`, and the section
   `[CVSPRO Pinedra]`. It brings no core and no driver of its own. `cvspro_setup.sh --uninstall` takes all of
   it away again and leaves the player's files and saves.
 - **Launch.** The game's shortcut loads Pinedra's core as "CVSPRO Pinedra"; the port's main program starts the
