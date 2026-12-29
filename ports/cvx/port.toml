@@ -23,6 +23,20 @@ https://github.com/gibletto/recvx-decomp
 """
 size-mb = 1803
 
+[[game.source]]
+reference = ["developer"]
+url = "https://psxdatacenter.com/psx2/games2/SLUS-20184.html"
+
+[[game.source]]
+reference = ["publisher"]
+url = "https://psxdatacenter.com/psx2/games2/SLUS-20184.html"
+note = "The US PS2 version"
+
+[[game.source]]
+reference = ["year"]
+url = "https://en.wikipedia.org/wiki/Resident_Evil_%E2%80%93_Code:_Veronica"
+note = "The PS2 version, first in Japan in March, in North America in August"
+
 [game.data]
 missing-msg = "US PS2 disc image (SLUS-20184), .iso or .bin"
 editions = [
