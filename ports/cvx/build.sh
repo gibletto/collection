@@ -9,7 +9,7 @@ O=$W/cvx-mister
 V=$(cat "$HERE/VERSION")
 PKG=cvx-collection-$V.tar.gz
 URL=https://github.com/gibletto/recvx-decomp/releases/download/$V/$PKG
-SHA=d816d1d85a3857095e5569bb091cd93a7a0de9bd60bbcc8208c51e327ad0be05
+SHA=e92745c2e7a1b169f2bd479da12f47d7c332400a2f7bb2e97843185170d2f40c
 if [ ! -f "$W/$PKG" ]; then
     curl -fsSL --retry 2 -m 300 -o "$W/$PKG.part" "$URL"
     echo "$SHA  $W/$PKG.part" | sha256sum -c --quiet
