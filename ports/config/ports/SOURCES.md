@@ -63,6 +63,9 @@ differ. A distributor is not a publisher.
 | Bar Hop (`barhop`) | `publishers` | Hypnotic Owl | [itch.io](https://hypnoticowl.itch.io/bar-hop) | Released on the author's own page |
 | MechWarrior 2 (`mw2`) | `developers` | Activision | [wikipedia.org](https://en.wikipedia.org/wiki/MechWarrior_2:_31st_Century_Combat) |  |
 | MechWarrior 2 (`mw2`) | `publishers` | Activision | [wikipedia.org](https://en.wikipedia.org/wiki/MechWarrior_2:_31st_Century_Combat) |  |
+| Resident Evil Code Veronica X (`cvx`) | `developers` | Capcom | [psxdatacenter.com](https://psxdatacenter.com/psx2/games2/SLUS-20184.html) |  |
+| Resident Evil Code Veronica X (`cvx`) | `publishers` | Capcom | [psxdatacenter.com](https://psxdatacenter.com/psx2/games2/SLUS-20184.html) | The US PS2 version |
+| Resident Evil Code Veronica X (`cvx`) | `year` | 2001 | [wikipedia.org](https://en.wikipedia.org/wiki/Resident_Evil_%E2%80%93_Code:_Veronica) | The PS2 version, first in Japan in March, in North America in August |
 
 The platforms are from the titles' own texts and READMEs here, and from the pages above.
 

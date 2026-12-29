@@ -51,6 +51,7 @@ do = "place-files"
 
 [game.settings]
 sizes = ["640x480"]
+paced = true
 
 [game.artwork.thumbnail]
 url = "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Titles/Resident%20Evil%20-%20Code%20-%20Veronica%20X%20%28USA%29.png"
@@ -67,15 +68,15 @@ guide-entry = """
 """
 guide = """
 Code Veronica X needs a US PlayStation 2 disc image (SLUS-20184), `.iso` or
-`.bin`, with any file name. Other releases don't work. The program is
-downloaded during the install, so the MiSTer has to be online. To leave, open
-the OSD and choose Quit to Pinedra Collection.
+`.bin`, 1,883,996,160 bytes, with any file name. Other releases don't work.
+The program is downloaded during the install, so the MiSTer has to be online.
+To leave, open the OSD and choose Quit to Pinedra Collection.
 https://github.com/gibletto/recvx-decomp
 """
 
 [[documents.notice]]
 table = "port"
 for = "Resident Evil Code Veronica X"
-work = "gibletto's port, based on recvx-decomp"
+work = "gibletto's port, on the recvx-decomp decompilation by fmil95 and contributors"
 from = "github.com/gibletto/recvx-decomp"
-licence = "MIT"
+licence = "MIT for the decompilation"

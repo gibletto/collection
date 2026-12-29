@@ -15,7 +15,7 @@ pinned release and unpacks it into `pinedra/cvx/port`.
 ## The game data
 
 A US PS2 disc image (SLUS-20184), `.iso` or `.bin`, 1,883,996,160 bytes, in `games/pinedra/cvx/`. The install checks the
-size only. Other releases don't work. Saves: `games/pinedra/cvx/save/`.
+size, and the game checks for `SLUS_201.84` on the disc. Other releases don't work. Saves: `games/pinedra/cvx/save/`.
 
-Licence: MIT, as recvx-decomp. Credits: based on recvx-decomp (<https://github.com/AshfordFamily/recvx-decomp>) by
-fmil95 and contributors.
+Licence: MIT for the decompilation, recvx-decomp (<https://github.com/AshfordFamily/recvx-decomp>) by fmil95 and
+contributors.
