@@ -52,6 +52,7 @@ guide-entry = \"\"\"
 guide = \"\"\"
 Alpha text.
 \"\"\"" | title alpha '' 'own-main = true'
+sed -i 's/^authors = .*/authors = ["S\\u00e9rgio", "B Studio"]/' "$D/alpha/port.toml"
 printf '# head\n@titles@\n# tail\n' > "$T/ports/launcher/cores.in.txt"
 echo '# head' > "$T/ports/launcher/shared.in.txt"
 printf 'Top\n<!-- titles: guide_list -->\nold\n<!-- /titles -->\n<!-- titles: names get_game -->\n<!-- /titles -->\n<!-- titles: guide -->\n<!-- /titles -->\nEnd\n' > "$T/release/README.md"
@@ -61,6 +62,8 @@ make() { python3 "$T/tools/titles.py" "$@" 2> "$T/err"; }
 
 make || no "$(cat "$T/err")"
 [ "$(sed -n 's/^    { "\([a-z]*\)", .*/\1/p' "$T/ports/config/gen/games.inc" | tr '\n' ' ')" = "alpha beta zebra two " ] || no "the order"
+grep -q '"alpha", "Alpha"' "$T/ports/config/gen/games.inc" || no "a game's title"
+[ "$(sed -n 's/^    { \(.*\) },$/\1/p' "$T/ports/config/gen/porters.inc" | tr '\n' ' ')" = '"alpha", "Sergio" "alpha", "B Studio" ' ] || no "who ported it"
 [ "$(cat "$T/ports/launcher/cores.txt")" = "# head
 p_Alpha|alpha|main|pinedra/vr2core/Pinedra SPEC VR2
 p_Alpha Old|alpha|main
@@ -117,6 +120,22 @@ refused() { if make; then no "taken: $1"; fi; grep -qF -- "$1" "$T/err" || no "$
 echo > "$D/beta/game.inc"; refused 'beta/game.inc'; rm "$D/beta/game.inc"
 echo 'mkdir "$W/beto-mister"' > "$D/beta/build.sh"; refused 'makes no beta-mister'; rm "$D/beta/build.sh"
 mkdir "$D/gamma"; cp "$D/beta/port.toml" "$D/gamma/"; refused 'the id "beta" is in'; rm -r "$D/gamma"
+beta
+sed -i 's/, file = "f"//' "$D/beta/port.toml"
+refused 'an edition without file'
+# built_in "the port's lines" "the lines behind": beta with its data in its program
+built_in() { title beta '' "${1:-}" < <(game beta Beta '' "${2:-}"); sed -i 's/, file = "f"//; s/^missing-msg = .*/built-in = true/' "$D/beta/port.toml"; }
+built_in; make || no "$(cat "$T/err")"
+grep -Fq '{ NULL }, { "Full" }' "$D/config/gen/games.inc" || no "built-in edition"
+built_in 'own-main = true'; refused 'one edition without a file'
+built_in 'delivery = "download"'; refused 'one edition without a file'
+built_in; sed -i 's/^editions = .*/editions = [{ edition = "A" }, { edition = "B" }]/' "$D/beta/port.toml"; refused 'one edition without a file'
+built_in; sed -i 's/{ edition = "Full" }/{ edition = "Full", file = "f" }/' "$D/beta/port.toml"; refused 'one edition without a file'
+built_in; sed -i 's/^built-in = true/&\nmissing-msg = "m"/' "$D/beta/port.toml"; refused 'missing-msg is no key here'
+built_in '' "$get"; refused 'goes without [game.install]'
+built_in '' '[game.install]
+source = "pc"'; refused 'goes without [game.install]'
+beta; sed -i '/^missing-msg/d' "$D/beta/port.toml"; refused 'no missing-msg'
 beta 'blurp = "x"'; refused 'game "beta": blurp is no key here'
 credits=${credits/'year = ""'/'year = "1999"'}; beta; refused 'year is not a whole number'
 credits=${credits/'year = "1999"'/}; beta; refused 'no year: where it is not known, ""'

@@ -19,6 +19,7 @@ import json
 import re
 import sys
 import textwrap
+import unicodedata
 from pathlib import Path
 
 try:
@@ -37,7 +38,7 @@ DOCUMENTS = ('ports/README.md', 'NOTICE.md', 'release/README.md')
 CODE = {'install_code': 'install_rules', 'art_containers': 'art_containers',
         'art_container_dispatch': 'art_container_dispatch', 'art_test': 'art_test'}
 # the files in gen/: there even when empty, because the sources include them
-TABLES = ('games core_names core_files descs systems settings resolutions own_setting vr2_settings flags vsync_game '
+TABLES = ('games core_names core_files descs systems porters settings resolutions own_setting vr2_settings flags vsync_game '
           'download_notes install_rules install_games install_checks install_folder_checks install_cds install_downloads install_sizes install_setup_folders '
           'art_containers art_container_dispatch art_recipes art_thumbs art_test music_sources music_names '
           'music_tables gamecfg_defs gamecfg').split()
@@ -210,6 +211,7 @@ class Package:
         self.delivery = port.get('delivery', str, 'bundled')
         self.check_delivery(port)
         authors, engine = port.core('authors', list), port.get('engine')
+        self.authors = authors
         if not engine and len(authors) != 1:
             port.fail('no engine: only one author can stand for it, as "AUTHOR\'s port"')
         self.port_name = engine or authors[0] + "'s port"
@@ -279,6 +281,10 @@ class Package:
             if [n.get('url'), n.get('note')] == [None, None]:
                 n.fail('no url, and no note that says why')
             n.done()
+        for who in self.authors:
+            # (Collection's letters are ASCII's: an accent is left out)
+            plain = unicodedata.normalize('NFKD', who).encode('ascii', 'ignore').decode()
+            out.row('porters', '    { %s, %s },' % (c(key), c(plain)))
         blurb = ' '.join(g.core('blurb', str).split())
         if blurb:
             out.row('descs', '    { %s,\n      %s },' % (c(key), c_long(blurb, 6)))
@@ -300,13 +306,19 @@ class Package:
             files = self.edition_files(install)
         else:
             files = [e.get('file') for e in editions]
-        if not self.own_main and None in files:
+        built_in = data.flag('built-in')
+        if built_in:
+            if self.own_main or self.delivery != 'bundled' or files != [None]:
+                data.fail('built-in data needs a bundled program and one edition without a file')
+            if install or 'download' in g.values:
+                data.fail('built-in data goes without [game.install] and [[game.download]]')
+        elif not self.own_main and None in files:
             data.fail('an edition without file')
         folders = ','.join(music.list('folders')) if music else ''
         out.row('games', '    { %s,\n      %s, %s, %s,\n      %s, %s, %s },' % (
             ', '.join(c(v) for v in (key, name, self.id, self.script(key), self.installed, self.port_name)),
             c_list([c(f) for f in files if f] or ['NULL']), c_list(map(c, kinds)), c(data.get('size-of', str, '')),
-            c(data.need('missing-msg')), c(g.get('expands')), c(folders or None)))
+            c('' if built_in else data.need('missing-msg')), c(g.get('expands')), c(folders or None)))
         for n in editions + [data]:
             n.done()
 
@@ -398,8 +410,12 @@ class Package:
                 function = self.function(f)
                 if function:
                     out.row('install_folder_checks', '            if (r == %s && !%s)\n                continue;' % (place, function))
-                rows.append('{ NULL, NULL, %s, 0, 0, PAK_ANY, %s, %s%s }' % (
-                    c(f.get('target-folder', str, '')), c(f.need('folder-with')), c(f.get('folder', str, '')), self.edition(f)))
+                needed = f.get('required')
+                if needed and self.editions:
+                    f.fail('required for a folder does not go with side-by-side')
+                rows.append('{ NULL, %s, %s, %d, 0, PAK_ANY, %s, %s%s }' % (
+                    c(needed), c(f.get('target-folder', str, '')), bool(needed), c(f.need('folder-with')),
+                    c(f.get('folder', str, '')), self.edition(f)))
             else:
                 rows.append(self.file(out, key, f, place, checks))
             f.done()
